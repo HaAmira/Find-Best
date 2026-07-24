@@ -7,16 +7,26 @@ const Home = () => {
   function startExplore() {
     navigate("/categories");
   }
+
   return (
-    <div className="text-center  bg-stone-300 h-screen" >
-      <div className=" pt-52 border-black-2">
-        <div className="text-2xl font-semibolt text-sky-900">Introducing our versatile web scraping project that specializes in extracting data from a wide range of websites, including medicine, clothing, and grocery platforms. With our advanced scraping techniques, we gather valuable information such as product details, prices, availability from these diverse industries.  Say goodbye to manual research and let our web scraping project streamline your data acquisition process efficiently and accurately.
-        </div>
-      <button onClick={startExplore} className="text-2xl p-5 font-semibol bg-sky-600  my-4 rounded-full text-white hover:bg-sky-900 w-1/4">
-        Get Started...
-      </button>
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 p-6">
+      <div className="bg-white shadow-lg rounded-3xl p-8 max-w-xl w-full text-center">
+        <h1 className="text-3xl sm:text-4xl font-bold text-sky-900 mb-6">
+          Welcome to Our Web Scraping Service!
+        </h1>
+        <p className="text-lg sm:text-xl text-gray-700 mb-8">
+          Introducing our versatile web scraping project that specializes in extracting data from a wide range of websites, including medicine, clothing, and grocery platforms. With our advanced techniques, we gather product details, prices, availability, and more.
+        </p>
+        <p className="text-lg sm:text-xl text-gray-700 mb-8">
+          Say goodbye to manual research and let our project streamline your data acquisition process efficiently and accurately.
+        </p>
+        <button
+          onClick={startExplore}
+          className="text-xl sm:text-2xl font-semibold bg-sky-500 hover:bg-sky-600 text-white py-4 px-8 rounded-full transition-colors duration-300 shadow-md hover:shadow-lg"
+        >
+          Get Started
+        </button>
       </div>
-      
     </div>
   );
 };
