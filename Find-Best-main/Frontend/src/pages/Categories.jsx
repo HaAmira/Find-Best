@@ -1,54 +1,56 @@
-import { useState, useNavigate } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const Areas = () => {
   const [value, setValue] = useState("select");
-  // const navigate = useNavigate();
 
   const handleChange = (event) => {
     setValue(event.target.value);
   };
 
   return (
-    <div className="min-h-[50vh] flex items-center justify-center bg-stone-300 text-center h-screen">
-      <div className=" flex flex-col items-center h-2/6 rounded-3xl  w-2/5 bg-white" >
-        <div className="text-center">
-          <div className="pt-10 flex flex-col items-center">
-            <p className="text-2xl text-black">Select Your category to compare</p>
-            <select
-              className="ml-2 mt-5 text-xl text-center p-3 appearance-none border-4 border-stone-300 w-4/5 rounded-full hover:border-sky-900 hover:text-sky-900"
-              value={value}
-              onChange={handleChange}
-            >
-              <option value="select">Select Category</option>
-              <option value="Medical">Medical</option>
-              <option value="Clothing">Clothing</option>
-              <option value="Grocery">Grocery</option>
-              <option value="smartphone">Smartphone</option>
-            </select>
-          </div>
-        </div>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 p-4">
+      <div className="flex flex-col items-center justify-between bg-white shadow-lg rounded-3xl p-6 sm:p-8 w-full max-w-sm">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-6 whitespace-nowrap">Choose a Category</h2>
+        
+        <select
+          className="mt-4 text-lg text-center p-3 border-2 border-gray-400 w-full rounded-full bg-gray-50 hover:border-sky-500 hover:text-sky-500 transition-all ease-in-out duration-300"
+          value={value}
+          onChange={handleChange}
+        >
+          <option value="select" disabled>
+            Select Category
+          </option>
+          <option value="Medical">Medical</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Grocery">Grocery</option>
+          <option value="Smartphone">Smartphone</option>
+        </select>
+
         {value === "select" ? (
-          <p className="text-center m-5 text-black text-lg">
-            Please select any category
+          <p className="text-center m-5 text-gray-600 text-lg">
+            Please select a category
           </p>
         ) : (
-          <p className="text-center m-5 text-black text-lg">
-            Submit Button to confirm <span className="text-sky-900 font-bold">{value}</span> for your product
+          <p className="text-center m-3 text-gray-800 text-lg">
+            Ready to compare <span className="text-sky-500 font-bold">{value}</span> products?
           </p>
         )}
-        <button className="bg-stone-300 hover:bg-sky-900 hover:text-white w-4/12 text-md p-3 rounded-full">
-          <Link
-            className="btn"
-            to={{
-              pathname: `/search-page/${value}`,
-              value,
-            }}
-          >
-            SUBMIT
-          </Link>
+
+        <button
+          className={`w-full text-md py-3 rounded-full mt-4 shadow-lg hover:shadow-xl transition-all ease-in-out duration-300 ${
+            value === "select" ? "bg-red-600 cursor-not-allowed" : "bg-sky-500 hover:bg-sky-600 text-white"
+          }`}
+          disabled={value === "select"}
+        >
+          {value === "select" ? (
+            "Select a Category First"
+          ) : (
+            <Link className="block w-full h-full text-center" to={`/search-page/${value}`}>
+              SUBMIT
+            </Link>
+          )}
         </button>
-        {/* <Button onClick={handleSubmit} text="SUBMIT..." /> */}
       </div>
     </div>
   );
