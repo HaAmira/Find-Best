@@ -1,4 +1,6 @@
 import React from "react";
+import FavoriteButton from "./FavoriteButton.jsx";
+
 // import medicineimage from 'Categories/Medicine/MedicineImage.png'
 const MedicineCard = ({
   scrapFrom,
@@ -10,12 +12,26 @@ const MedicineCard = ({
   medicineNewPrice,
   medicineSavedPrice,
 }) => {
-  // const medicineName={name};
-  // const medicineURL={url};
-  console.log({ medicineName }, { medicineIMG });
+  const favoriteItem = {
+    category: "medicine",
+    title: medicineName,
+    price: medicineNewPrice || medicineMRP,
+    mrp: medicineMRP,
+    image: medicineIMG,
+    product_url: medicineURL,
+    scrap_from: scrapFrom,
+    meta: {
+      quantity: medicineQnty,
+      discount: medicineSavedPrice,
+    },
+  };
+
   return (
     <div className="w-auto p-4 border-4 border-sky-900 rounded-lg bg-white shadow-2xl hover:shadow-none">
-      <h2 className="card-title mb-2 font-bold text-xl text-sky-900">{medicineName}</h2>
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <h2 className="card-title font-bold text-xl text-sky-900 text-left">{medicineName}</h2>
+        <FavoriteButton item={favoriteItem} className="shrink-0" />
+      </div>
       <div className="flex flex-row">
 
         <div className="w-2/5 border-r-2 border-sky-700">

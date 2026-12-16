@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { API } from "../backend.js";
 import SearchLoader from "../components/SearchLoader.jsx";
+import FavoriteButton from "../components/FavoriteButton.jsx";
 
 const EXAMPLES = [
   "budget phone under ₹20k good for photography",
@@ -222,16 +223,36 @@ const AISearchPage = () => {
                 )}
 
                 {r.link && (
-                  <a
-                    href={r.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-auto pt-3"
-                  >
-                    <button className="w-full text-white bg-purple-600 hover:bg-purple-700 rounded-lg py-2 transition">
-                      View on {r.scrapFrom}
-                    </button>
-                  </a>
+                  <div className="mt-auto pt-3 flex items-center gap-2">
+                    <a
+                      href={r.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1"
+                    >
+                      <button className="w-full text-white bg-purple-600 hover:bg-purple-700 rounded-lg py-2 transition">
+                        View on {r.scrapFrom}
+                      </button>
+                    </a>
+                    <FavoriteButton
+                      showLabel
+                      item={{
+                        category: "ai",
+                        title: r.name,
+                        price: r.price,
+                        mrp: r.mrp,
+                        image: r.image,
+                        product_url: r.link,
+                        scrap_from: r.scrapFrom,
+                        meta: {
+                          ratings: r.ratings,
+                          specScore: r.specScore,
+                          matchScore: r.matchScore,
+                          whyRecommended: r.whyRecommended,
+                        },
+                      }}
+                    />
+                  </div>
                 )}
               </div>
             ))}
