@@ -2,6 +2,7 @@ const getGroceryFrugivoreDescription = require("../Categories/GroceryWebsites/Fr
 const searchAmazon = require("../Categories/Common/AmazonScraper.js");
 const searchFlipkart = require("../Categories/Common/FlipkartScraper.js");
 const { toGroceryCard, sortByRating } = require("../services/mappers.js");
+const { withDeadline } = require("../Categories/Common/BrowserPool.js");
 
 const searchGrocery = async (req, res) => {
   const { name } = req.params;
@@ -10,11 +11,11 @@ const searchGrocery = async (req, res) => {
     const searchResults = [];
 
     const frugivoreurl = `https://frugivore.in/search?qf=${name}`;
-    // Run all scrapers in parallel — each one is independent
+    // Run all scrapers in parallel — each one is independent and bounded
     const [frugivoreResult, amazonItems, flipkartItems] = await Promise.all([
-      getGroceryFrugivoreDescription(frugivoreurl),
-      searchAmazon(`${name} grocery`),
-      searchFlipkart(`${name} grocery`),
+      withDeadline(getGroceryFrugivoreDescription(frugivoreurl), 13000, [], "Frugivore"),
+      withDeadline(searchAmazon(`${name} grocery`), 13000, [], "Amazon"),
+      withDeadline(searchFlipkart(`${name} grocery`), 13000, [], "Flipkart"),
     ]);
 
     // Site order: Frugivore -> Amazon -> Flipkart.

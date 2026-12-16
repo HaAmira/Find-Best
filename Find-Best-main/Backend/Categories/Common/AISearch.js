@@ -3,31 +3,51 @@ const axios = require("axios");
 // LLM layer backed by Groq's free tier (OpenAI-compatible API).
 // Get a free key (no credit card) at https://console.groq.com/keys,
 // then put GROQ_API_KEY=... in Backend/.env
-const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const PRIMARY_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+const FALLBACK_MODELS = [
+  PRIMARY_MODEL,
+  "openai/gpt-oss-120b",
+  "qwen/qwen3.8-27b",
+  "openai/gpt-oss-20b",
+].filter((m, i, arr) => m && arr.indexOf(m) === i);
 
 const callLLM = async (prompt) => {
   let data;
-  try {
-    ({ data } = await axios.post(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        model: MODEL,
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.2,
-        response_format: { type: "json_object" },
-      },
-      {
-        headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
-        timeout: 60000,
+  let lastError;
+
+  for (const model of FALLBACK_MODELS) {
+    try {
+      ({ data } = await axios.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          model,
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.2,
+          response_format: { type: "json_object" },
+        },
+        {
+          headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+          timeout: 25000,
+        }
+      ));
+      lastError = null;
+      break;
+    } catch (err) {
+      const g = err.response?.data?.error;
+      if (g?.code === "model_not_found") {
+        console.warn(`Groq model ${model} unavailable, trying fallback...`);
+        lastError = new Error(`Groq API error (${g.code}): ${g.message}`);
+        continue;
       }
-    ));
-  } catch (err) {
-    // Surface Groq's actual error message instead of a bare status code
-    const g = err.response?.data?.error;
-    if (g) {
-      throw new Error(`Groq API error (${g.code || g.type}): ${g.message}`);
+      if (g) {
+        throw new Error(`Groq API error (${g.code || g.type}): ${g.message}`);
+      }
+      throw err;
     }
-    throw err;
+  }
+
+  if (lastError) {
+    throw lastError;
   }
 
   const text = data?.choices?.[0]?.message?.content;

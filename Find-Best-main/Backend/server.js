@@ -8,6 +8,7 @@ const apiRoutes = require("./routes/api.routes.js");
 const authRoutes = require("./routes/auth.routes.js");
 const favoritesRoutes = require("./routes/favorites.routes.js");
 const { initDatabase } = require("./config/db.js");
+const { getBrowser } = require("./Categories/Common/BrowserPool.js");
 
 const app = express();
 
@@ -35,4 +36,6 @@ initDatabase().catch((err) => {
 const port = process.env.PORT || 4000;
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
+  // Pre-warm shared Chromium browser in background so the first search is fast
+  getBrowser().catch(() => {});
 });
