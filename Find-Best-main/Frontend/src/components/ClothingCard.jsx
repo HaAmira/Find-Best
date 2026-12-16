@@ -1,4 +1,5 @@
 import React from "react";
+import FavoriteButton from "./FavoriteButton.jsx";
 
 const ClothingCard = ({
   link,
@@ -9,25 +10,23 @@ const ClothingCard = ({
   discount,
   scrapFrom,
 }) => {
-  
+  const favoriteItem = {
+    category: "clothing",
+    title,
+    price: discountPrice || price,
+    mrp: price,
+    image,
+    product_url: link,
+    scrap_from: scrapFrom,
+    meta: { discount },
+  };
 
   return (
-    // <div className="flex flex-col ">
-    //   <Link to={link}>
-    //     <div className="">
-    //       <img src={image} className="h-[200px]" alt="product-img" />
-    //     </div>
-    //     <h3>{title}</h3>
-    //     <h4>{discountPrice}</h4>
-    //     {(price === 'Rs. undefined') ? <h4>No discount available</h4> : <h4 className="line-through">{price}</h4>}
-    //     {(discount === 'NaN% Off') ? <h4>0% Off</h4> : <h4>{discount}</h4>}
-    //     {/* <h4>{discount}</h4> */}
-    //   </Link>
-    // </div>
-
-
 <div className="w-auto p-4 border-4 border-pink-500 rounded-lg bg-white shadow-2xl hover:shadow-none">
-      <h2 className="card-title mb-2 font-bold text-xl text-sky-900">{title}</h2>
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <h2 className="card-title font-bold text-xl text-sky-900 text-left">{title}</h2>
+        <FavoriteButton item={favoriteItem} className="shrink-0" />
+      </div>
       <div className="flex flex-row">
 
         <div className="w-2/5 border-r-2 pr-4 border-pink-500">

@@ -5,6 +5,9 @@ const cors = require("cors");
 require("dotenv").config({ path: require("find-config")(".env") });
 
 const apiRoutes = require("./routes/api.routes.js");
+const authRoutes = require("./routes/auth.routes.js");
+const favoritesRoutes = require("./routes/favorites.routes.js");
+const { initDatabase } = require("./config/db.js");
 
 const app = express();
 
@@ -14,7 +17,7 @@ app.use(
     // Allow the deployed frontend plus any localhost port in development
     // (CRA falls back to 3001, 3002, ... when 3000 is already taken).
     origin: ["https://find-best-tau.vercel.app/", /^http:\/\/localhost:\d+$/],
-    methods: ["POST", "GET"],
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
     credentials: true,
   })
 );
@@ -22,8 +25,14 @@ app.use(express.json());
 
 // routes
 app.use("/api", apiRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/favorites", favoritesRoutes);
 
-const port = process.env.PORT;
+initDatabase().catch((err) => {
+  console.error("MySQL initialization error:", err.message);
+});
+
+const port = process.env.PORT || 4000;
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
 });

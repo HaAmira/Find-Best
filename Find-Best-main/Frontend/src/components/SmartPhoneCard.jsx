@@ -1,4 +1,6 @@
 import React from "react";
+import FavoriteButton from "./FavoriteButton.jsx";
+
 // import groceryimage from 'Categories/grocery/groceryImage.png'
 const SmartPhoneCard = ({
   scrapFrom,
@@ -10,11 +12,27 @@ const SmartPhoneCard = ({
   Status,
   Ratings,
 }) => {
-  // const groceryName={name};
-  // const groceryURL={url};
+  const favoriteItem = {
+    category: "smartphone",
+    title: name,
+    price,
+    mrp: null,
+    image,
+    product_url: fullURL,
+    scrap_from: scrapFrom,
+    meta: {
+      ratings: Ratings,
+      specScore: SPEC_SCORE,
+      status: Status,
+    },
+  };
+
   return (
     <div className="w-auto p-4 border-4 border-blue-500 rounded-lg bg-white shadow-2xl hover:shadow-none">
-      <h2 className="card-title mb-2 font-bold text-xl text-sky-900">{name}</h2>
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <h2 className="card-title font-bold text-xl text-sky-900 text-left">{name}</h2>
+        <FavoriteButton item={favoriteItem} className="shrink-0" />
+      </div>
       <div className="flex flex-row">
 
         <div className="w-2/5 border-r-2 border-blue-500">
