@@ -10,11 +10,16 @@ const getGroceryFrugivoreDescription = require("../Categories/GroceryWebsites/Fr
 const getelectronicdesc = require("../Categories/SmartPhonesWebsites/Gadget360Module.js");
 const searchAmazon = require("../Categories/Common/AmazonScraper.js");
 const searchFlipkart = require("../Categories/Common/FlipkartScraper.js");
+const { withDeadline } = require("../Categories/Common/BrowserPool.js");
 const {
   toClothingCard,
   toGroceryCard,
   toMedicineCard,
 } = require("./mappers.js");
+
+const SCRAPER_DEADLINE_MS = 13000;
+const runBounded = (promise, label) =>
+  withDeadline(promise, SCRAPER_DEADLINE_MS, [], label);
 
 // Normalizers: each category's card shape -> one common product shape
 const normalizers = {
@@ -43,19 +48,19 @@ const normalizers = {
 // Scraper sets per category (same scrapers as the category endpoints)
 const categoryScrapers = {
   smartphone: (term) => Promise.all([
-    getelectronicdesc(`https://www.91mobiles.com/search_page.php?q=${term}`),
-    searchAmazon(`${term} phone`),
-    searchFlipkart(`${term} mobile`),
+    runBounded(getelectronicdesc(`https://www.91mobiles.com/search_page.php?q=${term}`), "91mobiles"),
+    runBounded(searchAmazon(`${term} phone`), "Amazon"),
+    runBounded(searchFlipkart(`${term} mobile`), "Flipkart"),
   ]).then(([m91, am, fk]) => [
     ...m91.map((p) => normalizers.smartphone(p)),
     ...am.map((p) => ({ ...normalizers.smartphone({ ...p, fullURL: p.link, Ratings: p.rating, SPEC_SCORE: null }), mrp: p.mrp })),
     ...fk.map((p) => ({ ...normalizers.smartphone({ ...p, fullURL: p.link, Ratings: p.rating, SPEC_SCORE: null }), mrp: p.mrp })),
   ]),
   clothing: (term) => Promise.all([
-    getClothesMyntra(`https://www.myntra.com/${term}`),
-    getClothesSnapdeal(`https://www.snapdeal.com/search?keyword=${term}`),
-    searchAmazon(`${term} clothing`),
-    searchFlipkart(`${term} clothing`),
+    runBounded(getClothesMyntra(`https://www.myntra.com/${term}`), "Myntra"),
+    runBounded(getClothesSnapdeal(`https://www.snapdeal.com/search?keyword=${term}`), "Snapdeal"),
+    runBounded(searchAmazon(`${term} clothing`), "Amazon"),
+    runBounded(searchFlipkart(`${term} clothing`), "Flipkart"),
   ]).then(([my, sd, am, fk]) => [
     ...(my || []).map(normalizers.clothing),
     ...(sd || []).map(normalizers.clothing),
@@ -63,18 +68,18 @@ const categoryScrapers = {
     ...toClothingCard(fk).map(normalizers.clothing),
   ]),
   grocery: (term) => Promise.all([
-    getGroceryFrugivoreDescription(`https://frugivore.in/search?qf=${term}`),
-    searchAmazon(`${term} grocery`),
-    searchFlipkart(`${term} grocery`),
+    runBounded(getGroceryFrugivoreDescription(`https://frugivore.in/search?qf=${term}`), "Frugivore"),
+    runBounded(searchAmazon(`${term} grocery`), "Amazon"),
+    runBounded(searchFlipkart(`${term} grocery`), "Flipkart"),
   ]).then(([fr, am, fk]) => [
     ...(fr || []).map(normalizers.grocery),
     ...toGroceryCard(am).map(normalizers.grocery),
     ...toGroceryCard(fk).map(normalizers.grocery),
   ]),
   medicine: (term) => Promise.all([
-    getmedicinepharmaDescription(`https://pharmeasy.in/search/all?name=${term}`),
-    getmedicineApollopharmaDescription(`https://www.apollopharmacy.in/search-medicines/${term}`),
-    searchAmazon(`${term} medicine`),
+    runBounded(getmedicinepharmaDescription(`https://pharmeasy.in/search/all?name=${term}`), "Pharmeasy"),
+    runBounded(getmedicineApollopharmaDescription(`https://www.apollopharmacy.in/search-medicines/${term}`), "Apollo"),
+    runBounded(searchAmazon(`${term} medicine`), "Amazon"),
   ]).then(([ph, ap, am]) => [
     ...(ph || []).map(normalizers.medicine),
     ...(ap || []).map(normalizers.medicine),

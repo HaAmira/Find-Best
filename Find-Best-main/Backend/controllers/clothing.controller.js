@@ -4,6 +4,7 @@ const getClothesSnapdeal = require("../Categories/ClothingWebsites/SnapdealModul
 const searchAmazon = require("../Categories/Common/AmazonScraper.js");
 const searchFlipkart = require("../Categories/Common/FlipkartScraper.js");
 const { toClothingCard, sortByRating } = require("../services/mappers.js");
+const { withDeadline } = require("../Categories/Common/BrowserPool.js");
 
 const searchClothing = async (req, res) => {
   const { name } = req.params;
@@ -15,14 +16,14 @@ const searchClothing = async (req, res) => {
   try {
     const searchResults = [];
 
-    // Run all scrapers in parallel — each one is independent
+    // Run all scrapers in parallel — each one is independent and bounded
     const [myntraResult, ajioResult, snapdealResult, amazonItems, flipkartItems] =
       await Promise.all([
-        getClothesMyntra(myntraURL),
-        getClothesAjio(ajioURL),
-        getClothesSnapdeal(snapdealURL),
-        searchAmazon(`${name} clothing`),
-        searchFlipkart(`${name} clothing`),
+        withDeadline(getClothesMyntra(myntraURL), 13000, [], "Myntra"),
+        withDeadline(getClothesAjio(ajioURL), 10000, [], "Ajio"),
+        withDeadline(getClothesSnapdeal(snapdealURL), 13000, [], "Snapdeal"),
+        withDeadline(searchAmazon(`${name} clothing`), 13000, [], "Amazon"),
+        withDeadline(searchFlipkart(`${name} clothing`), 13000, [], "Flipkart"),
       ]);
 
     // Site order: Amazon -> Flipkart -> Myntra -> Ajio -> Snapdeal.

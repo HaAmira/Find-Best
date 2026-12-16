@@ -2,6 +2,7 @@ const getelectronicdesc = require("../Categories/SmartPhonesWebsites/Gadget360Mo
 const searchAmazon = require("../Categories/Common/AmazonScraper.js");
 const searchFlipkart = require("../Categories/Common/FlipkartScraper.js");
 const { toSmartphoneCard, sortByRating } = require("../services/mappers.js");
+const { withDeadline } = require("../Categories/Common/BrowserPool.js");
 
 const searchSmartphone = async (req, res) => {
   const { name } = req.params;
@@ -11,11 +12,11 @@ const searchSmartphone = async (req, res) => {
   try {
     const searchResults = [];
 
-    // Run all scrapers in parallel — each one is independent
+    // Run all scrapers in parallel — each one is independent and bounded
     const [smartphoneresult, amazonItems, flipkartItems] = await Promise.all([
-      getelectronicdesc(smartphoneurl),
-      searchAmazon(`${name} phone`),
-      searchFlipkart(`${name} mobile`),
+      withDeadline(getelectronicdesc(smartphoneurl), 13000, [], "91mobiles"),
+      withDeadline(searchAmazon(`${name} phone`), 13000, [], "Amazon"),
+      withDeadline(searchFlipkart(`${name} mobile`), 13000, [], "Flipkart"),
     ]);
 
     // Site order: Amazon -> Flipkart -> 91mobiles.

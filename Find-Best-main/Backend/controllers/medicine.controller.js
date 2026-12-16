@@ -2,6 +2,7 @@ const getmedicinepharmaDescription = require("../Categories/MedicineWebsites/Pha
 const getmedicineApollopharmaDescription = require("../Categories/MedicineWebsites/ApolloPharmaModule.js");
 const searchAmazon = require("../Categories/Common/AmazonScraper.js");
 const { toMedicineCard, sortByRating } = require("../services/mappers.js");
+const { withDeadline } = require("../Categories/Common/BrowserPool.js");
 
 const searchMedicine = async (req, res) => {
   const { name } = req.params;
@@ -12,12 +13,12 @@ const searchMedicine = async (req, res) => {
 
     const pharmeasyurl = `https://pharmeasy.in/search/all?name=${name}`;
     const Apollopharmaurl = `https://www.apollopharmacy.in/search-medicines/${name}`;
-    // Run all scrapers in parallel — each one is independent.
+    // Run all scrapers in parallel — each one is independent and bounded.
     // (Flipkart doesn't sell medicines, so it's Amazon only here.)
     const [pharmeasyResult, apolloResult, amazonItems] = await Promise.all([
-      getmedicinepharmaDescription(pharmeasyurl),
-      getmedicineApollopharmaDescription(Apollopharmaurl),
-      searchAmazon(`${name} medicine`),
+      withDeadline(getmedicinepharmaDescription(pharmeasyurl), 13000, [], "Pharmeasy"),
+      withDeadline(getmedicineApollopharmaDescription(Apollopharmaurl), 13000, [], "Apollo"),
+      withDeadline(searchAmazon(`${name} medicine`), 13000, [], "Amazon"),
     ]);
 
     // Site order: Apollo -> Pharmeasy -> Amazon.

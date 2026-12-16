@@ -3,12 +3,42 @@ import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const CATEGORY_TABS = [
-  { key: "all", label: "All" },
-  { key: "smartphone", label: "Smartphones" },
-  { key: "clothing", label: "Clothing" },
-  { key: "grocery", label: "Grocery" },
-  { key: "medicine", label: "Medicine" },
-  { key: "ai", label: "AI Picks" },
+  {
+    key: "all",
+    label: "All",
+    searchPath: "/categories",
+    ctaLabel: "Browse Categories",
+  },
+  {
+    key: "smartphone",
+    label: "Smartphones",
+    searchPath: "/search-page/smartphone",
+    ctaLabel: "Search Smartphones",
+  },
+  {
+    key: "clothing",
+    label: "Clothing",
+    searchPath: "/search-page/clothing",
+    ctaLabel: "Search Clothing",
+  },
+  {
+    key: "grocery",
+    label: "Grocery",
+    searchPath: "/search-page/grocery",
+    ctaLabel: "Search Grocery",
+  },
+  {
+    key: "medicine",
+    label: "Medicine",
+    searchPath: "/search-page/medical",
+    ctaLabel: "Search Medicine",
+  },
+  {
+    key: "ai",
+    label: "AI Picks",
+    searchPath: "/search-page/ai",
+    ctaLabel: "Try AI Search",
+  },
 ];
 
 const CATEGORY_BADGE_STYLES = {
@@ -32,6 +62,11 @@ const FavoritesPage = () => {
     }
     return map;
   }, [favorites]);
+
+  const activeTab = useMemo(
+    () => CATEGORY_TABS.find((t) => t.key === activeCategory) || CATEGORY_TABS[0],
+    [activeCategory]
+  );
 
   const filteredFavorites = useMemo(() => {
     if (activeCategory === "all") return favorites;
@@ -113,7 +148,7 @@ const FavoritesPage = () => {
             <h2 className="text-xl font-bold text-gray-800 mb-2">
               {activeCategory === "all"
                 ? "No favorites saved yet"
-                : `No saved items in ${activeCategory}`}
+                : `No saved items in ${activeTab.label}`}
             </h2>
             <p className="text-gray-500 text-sm mb-6">
               Tap the heart icon on any product card to save it here for quick
@@ -121,17 +156,19 @@ const FavoritesPage = () => {
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
-                to="/categories"
+                to={activeTab.searchPath}
                 className="px-5 py-2.5 rounded-full bg-purple-600 text-white font-semibold hover:bg-purple-700 transition"
               >
-                Browse Categories
+                {activeTab.ctaLabel}
               </Link>
-              <Link
-                to="/search-page/ai"
-                className="px-5 py-2.5 rounded-full border border-purple-300 text-purple-700 font-semibold hover:bg-purple-50 transition"
-              >
-                Try AI Search
-              </Link>
+              {activeCategory !== "ai" && (
+                <Link
+                  to="/search-page/ai"
+                  className="px-5 py-2.5 rounded-full border border-purple-300 text-purple-700 font-semibold hover:bg-purple-50 transition"
+                >
+                  Try AI Search
+                </Link>
+              )}
             </div>
           </div>
         ) : (
